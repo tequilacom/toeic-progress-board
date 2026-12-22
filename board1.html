@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOEIC 题库工程 · 角色工作流图 v3.0</title>
+<style>
+:root{--teal:#0d9488;--teal-d:#0f766e;--teal-l:#14b8a6;--bg:#f0fdfa;--ink:#134e4a;--line:#cdeae5;--muted:#5b8c86;--gate:#e0a33e;--off:#9aa0a6;--free:#0f766e;--paid:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);padding:26px 22px 70px}
+h1{font-size:23px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:8px}
+.note{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:8px;padding:10px 14px;font-size:12.5px;color:var(--muted);margin:12px 0 22px;line-height:1.7}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:24px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.sec{margin-bottom:34px}
+.sec h2{font-size:16px;color:var(--teal-d);border-left:4px solid var(--teal);padding-left:10px;margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.node{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:150px;max-width:190px;box-shadow:0 1px 4px rgba(13,148,136,.10);position:relative}
+.node .code{font-size:11px;font-weight:700;color:#fff;background:var(--teal);border-radius:5px;padding:1px 7px;display:inline-block;margin-bottom:6px}
+.node .nm{font-size:13.5px;font-weight:600;margin-bottom:4px}
+.node .ds{font-size:11.5px;color:var(--muted);line-height:1.5}
+.node .md{font-size:11px;margin-top:7px;padding-top:6px;border-top:1px dashed var(--line);color:var(--teal-d)}
+.node.off .code{background:var(--off)}
+.node.off{opacity:.72}
+.node.gate .code{background:var(--gate)}
+.node.mgr .code{background:var(--paid)}
+.arrow{display:flex;align-items:center;justify-content:center;min-width:34px;color:var(--teal);font-size:20px;font-weight:700}
+.arrow small{display:block;font-size:9px;color:var(--muted);text-align:center;max-width:52px;line-height:1.2}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(13,148,136,.08);font-size:12.5px}
+th{background:#e6f7f3;color:var(--teal-d);text-align:left;padding:9px 10px;font-weight:600}
+td{padding:8px 10px;border-top:1px solid #eef8f6;vertical-align:top;line-height:1.5}
+tr:hover td{background:#f7fdfb}
+.tag{font-size:10.5px;padding:1px 7px;border-radius:20px;color:#fff;white-space:nowrap;display:inline-block}
+.t-open{background:var(--teal)}.t-off{background:var(--off)}.t-gate{background:var(--gate)}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.pcard .pt{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.pcard .pid{font-weight:700;color:var(--teal-d);font-size:14px}
+.pcard .pn{font-size:12px;color:var(--muted)}
+.pcard .pq{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--muted);margin-top:5px;border-top:1px dashed var(--line);padding-top:5px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.hcard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:11.5px}
+.hcard b{color:var(--teal-d);display:block;margin-bottom:2px}
+.hcard span{color:var(--muted)}
+.foot{color:var(--muted);font-size:11.5px;margin-top:30px;border-top:1px solid var(--line);padding-top:12px;line-height:1.7}
+</style>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+<h1>TOEIC 题库工程 · 角色工作流图</h1>
+<div class="sub">v3.0 角色组 · 数据源：01_规范/08（v2.0 基底）+ 16（v3.0 增补） · 生成 2026-12-17</div>
+<div class="note">
+说明：CodeBuddy 没有常驻的多 agent 进程，这些"角色"是<strong>规范里的职责定义 + 用户手切对话</strong>，不是 15 个同时挂着的 agent。
+本图展示的是<strong>职责与交接关系</strong>（静态），不反映"此刻谁在跑"。要实时状态需另加心跳文件机制。
+</div>
+<div class="legend">
+<span><i style="background:var(--teal)"></i>流程角色（在岗）</span>
+<span><i style="background:var(--gate)"></i>硬门禁</span>
+<span><i style="background:var(--off)"></i>默认关闭 / 退役标签</span>
+<span><i style="background:var(--paid)"></i>监督层</span>
+</div>
+
+<div class="sec">
+<h2>主线流程 · 从素材到收尾</h2>
+<div class="flow">
+  <div class="node gate"><span class="code">R1</span><div class="nm">水印门禁</div><div class="ds">净化 PDF + 加卷号水印，下游开工前必须通过</div><div class="md">产出 水印报告</div></div>
+  <div class="arrow">→</div>
+  <div class="node"><span class="code">R0</span><div class="nm">总控 / 盘点验收</div><div class="ds">建骨架、盘点、派工、总装验收、归档收尾</div><div class="md">H0 派工单 · H6 总装验收</div></div>
+</div>
+<div class="flow" style="margin-top:12px">
+  <div class="node"><span class="code">R2</span><div class="nm">听力文件处理</div><div class="ds">音频切分/字幕/cue/答案表/听力原文，产出素材包</div><div class="md">技能 ybm-listen-pipeline</div></div>
+  <div class="arrow">→<small>听力素材包</small></div>
+  <div class="node off"><span class="code">R7</span><div class="nm">时间戳校对</div><div class="ds">逐轨核对 cue 切点，按你反馈重切；字幕文本问题另立清单不改本体</div><div class="md">按需启动 · H9 问题单</div></div>
+  <div class="arrow">→<small>P1–P4</small></div>
+  <div class="node off"><span class="code">P1–P4</span><div class="nm">听力解析书写</div><div class="ds">原 R3 域，各绑 Part 模板写解析 + 录入 + 考点汇总</div><div class="md">默认关闭</div></div>
+</div>
+<div class="flow" style="margin-top:12px">
+  <div class="node"><span class="code">R4</span><div class="nm">阅读文件处理</div><div class="ds">分 Part 题面 / 答案锁 / OCR，产出素材包</div><div class="md">技能 ybm-explain（题面）</div></div>
+  <div class="arrow">→<small>阅读素材包</small></div>
+  <div class="node off"><span class="code">P5–P7</span><div class="nm">阅读解析书写</div><div class="ds">原 R5 域，各绑 Part 模板 + 白皮书写解析 + 录入 + 考点汇总</div><div class="md">默认关闭</div></div>
+</div>
+<div class="flow" style="margin-top:12px">
+  <div class="node mgr"><span class="code">R6</span><div class="nm">管理者 / 协作审计</div><div class="ds">站流程外看活：在岗、交接闭合、token 无浪费、倍率/质量监督。不干活、不派工、不裁决</div><div class="md">manager_audit.py · token_report.py</div></div>
+</div>
+</div>
+
+<div class="sec">
+<h2>P1–P7 · 七个独立解析书写角色（v3.0 核心改动）</h2>
+<table>
+<thead><tr><th>代号</th><th>Part / 类型</th><th>题号</th><th>绑定模板</th><th>题库录入</th><th>模型</th><th>开关</th></tr></thead>
+<tbody>
+<tr><td><b>P1</b></td><td>Part 1 · 图片描述</td><td class="mono">1–6</td><td class="mono">听力_R3/Part 1_Templates.md</td><td class="mono">PART-01</td><td>glm-5.3</td><td><span class="tag t-off">默认关闭</span></td></tr>
+<tr><td><b>P2</b></td><td>Part 2 · 应答</td><td class="mono">7–31</td><td class="mono">听力_R3/Part 2_Templates.md</td><td class="mono">PART-02</td><td>glm-5.3</td><td><span class="tag t-off">默认关闭</span></td></tr>
+<tr><td><b>P3</b></td><td>Part 3 · 短对话</td><td class="mono">32–70</td><td class="mono">听力_R3/Part 3_Templates.md</td><td class="mono">PART-03</td><td>glm-5.3</td><td><span class="tag t-off">默认关闭</span></td></tr>
+<tr><td><b>P4</b></td><td>Part 4 · 独白</td><td class="mono">71–100</td><td class="mono">听力_R3/Part 4_Templates.md</td><td class="mono">PART-04</td><td>glm-5.3</td><td><span class="tag t-off">默认关闭</span></td></tr>
+<tr><td><b>P5</b></td><td>Part 5 · 单句填空</td><td class="mono">101–130</td><td class="mono">阅读_R5/Part 5_Templates.md + 白皮书</td><td class="mono">PART-05</td><td>glm-5.3</td><td><span class="tag t-off">默认关闭</span></td></tr>
+<tr><td><b>P6</b></td><td>Part 6 · 短文填空</td><td class="mono">131–146</td><td class="mono">阅读_R5/Part 6_Templates.md + 白皮书</td><td class="mono">PART-06</td><td>glm-5.3</td><td><span class="tag t-off">默认关闭</span></td></tr>
+<tr><td><b>P7</b></td><td>Part 7 · 阅读理解</td><td class="mono">147–200</td><td class="mono">阅读_R5/Part 7_Templates.md</td><td class="mono">PART-07</td><td>glm-5.3</td><td><span class="tag t-off">默认关闭</span></td></tr>
+</tbody>
+</table>
+<div class="note" style="margin-top:12px">
+每个 P 角色三重职责：① 只认本 Part 模板写 <span class="mono">解析Part-NN.md</span>；② 跑 <span class="mono">build_qbank.py / append_analysis.py / qa_explanations.py</span> 做结构化录入与质检；③ 写一份 <span class="mono">考点题库汇总.md</span>（H10）。
+分组标签：P1–P4 = 原 R3，P5–P7 = 原 R5；R3/R5 不再单独派工。
+</div>
+</div>
+
+<div class="sec">
+<h2>交接件 H0–H10</h2>
+<div class="hgrid">
+<div class="hcard"><b>H0 派工单</b><span>R0 → 各角色</span></div>
+<div class="hcard"><b>H1 水印报告</b><span>R1 → R0（门禁）</span></div>
+<div class="hcard"><b>H2/H3 素材包清单</b><span>R2/R4 → 书写角色</span></div>
+<div class="hcard"><b>H4 解析处置登记</b><span>已有解析三档处置</span></div>
+<div class="hcard"><b>H6 总装验收</b><span>R0 收尾</span></div>
+<div class="hcard"><b>H9 字幕识别问题单</b><span>R7 → R0/用户</span></div>
+<div class="hcard"><b>H10 考点题库汇总</b><span>P1–P7 → 用户</span></div>
+</div>
+</div>
+
+<div class="foot">
+数据来源：<span class="mono">01_规范/08_六角色工作流与文件分工.md</span>（v2.0 基底）、<span class="mono">01_规范/16_角色组修订v3_R7时间校对与P1-P7分Part解析.md</span>（v3.0 增补）。<br>
+本页为静态职责说明，随规范文件更新需手工同步；不读取运行时状态，不含任何题库内容文件。
+核查页：<span class="mono">http://127.0.0.1:8770/_00_题库工程/04_报表/核查_考场版/index.html</span>
+</div>
+</body>
+</html>

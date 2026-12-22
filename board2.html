@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOEIC 题库工程 · token 倍率质量三维盘</title>
+<style>
+:root{--teal:#0d9488;--teal-d:#0f766e;--bg:#f0fdfa;--ink:#134e4a;--line:#cdeae5;--muted:#5b8c86;--free:#0f766e;--paid:#dc2626;--warn:#d97706;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);padding:26px 22px 70px}
+h1{font-size:23px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+.note{background:#fff;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:12.5px;color:var(--muted);margin:12px 0 22px;line-height:1.7}
+.kpis{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 20px;min-width:140px;box-shadow:0 1px 3px rgba(13,148,136,.08)}
+.kpi .n{font-size:24px;font-weight:700;line-height:1.1;color:var(--teal-d)}
+.kpi .n.warn{color:var(--warn)}.kpi .n.bad{color:var(--paid)}
+.kpi .l{font-size:11.5px;color:var(--muted);margin-top:5px}
+.sec{margin-bottom:32px}
+.sec h2{font-size:16px;color:var(--teal-d);border-left:4px solid var(--teal);padding-left:10px;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(13,148,136,.08);font-size:12.5px}
+th{background:#e6f7f3;color:var(--teal-d);text-align:left;padding:9px 11px;font-weight:600}
+td{padding:9px 11px;border-top:1px solid #eef8f6;vertical-align:middle;line-height:1.5}
+tr:hover td{background:#f7fdfb}
+.bar{display:inline-block;height:9px;border-radius:5px;background:var(--teal-l);vertical-align:middle;margin-right:7px}
+.bar.zero{background:var(--free)}
+.tag{font-size:10.5px;padding:1px 8px;border-radius:20px;color:#fff;white-space:nowrap;display:inline-block}
+.t-free{background:var(--free)}.t-paid{background:var(--paid)}.t-warn{background:var(--warn)}
+.src{font-size:10.5px;color:var(--muted)}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.qcard .qt{font-size:13px;font-weight:600;margin-bottom:6px;color:var(--teal-d)}
+.qcard .qd{font-size:11.5px;color:var(--muted);line-height:1.65}
+.qcard code{background:#eef8f6;padding:1px 5px;border-radius:4px;font-size:10.5px}
+.foot{color:var(--muted);font-size:11.5px;margin-top:30px;border-top:1px solid var(--line);padding-top:12px;line-height:1.7}
+</style>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+<h1>token · 倍率 · 质量 三维盘</h1>
+<div class="sub">数据源：04_报表/token报备_CNTB阅读7套.md + 02_工具/token_report.py RATE_TABLE · 生成 2026-12-17</div>
+
+<div class="note">
+选型铁律：<strong>能免费就免费 → 同等免费选低倍率 → 免费全不可用才动付费内置（须 R6 报备授权）</strong>。
+倍率是平台界面数据，本地日志/config 读不到——下表倍率为 2026-12-17 官方口径参考，实际状态请 R6 从模型选择器核实。<strong>实测/估算严格标注，估算不冒充实测。</strong>
+</div>
+
+<div class="kpis">
+<div class="kpi"><div class="n">2,588,479</div><div class="l">OCR token（实测·usage_log）</div></div>
+<div class="kpi"><div class="n">678</div><div class="l">OCR 调用次数（实测）</div></div>
+<div class="kpi"><div class="n">2,737</div><div class="l">ASR API 请求痕迹（日志无 token 字段）</div></div>
+<div class="kpi"><div class="n warn">≈343,000</div><div class="l">7 套对话机械活 token（估算）</div></div>
+<div class="kpi"><div class="n">0</div><div class="l">平台积分应消耗（全走免费/自带）</div></div>
+<div class="kpi"><div class="n">0</div><div class="l">本地兜底调用（合规）</div></div>
+</div>
+
+<div class="sec">
+<h2>① 倍率与选型（优先级从上到下）</h2>
+<table>
+<thead><tr><th>模型 / 资源</th><th>倍率</th><th>定位</th><th>数据来源</th></tr></thead>
+<tbody>
+<tr><td><b>DS V4.1 Flash-1214</b>（内置限免）</td><td><span class="tag t-free">0</span> <span class="src">12/1–12/31 全免费无额度</span></td><td>机械活首选</td><td class="src">界面核实</td></tr>
+<tr><td><b>Hy4 flash</b>（内置限免）</td><td><span class="tag t-free">0</span> <span class="src">限时免费，每日额度有限</span></td><td>机械活首选</td><td class="src">界面核实</td></tr>
+<tr><td><b>deepseek-v4-flash</b>（sk-bf6h 本地免费）</td><td><span class="tag t-free">0</span> <span class="src">不占平台积分</span></td><td>机械活首选</td><td class="src">本地口径</td></tr>
+<tr><td><b>GLM-5.3 自带 key</b>（订阅）</td><td><span class="tag t-free">0</span> <span class="src">平台积分，走订阅额度</span></td><td>解析书写 / 判断</td><td class="src">订阅后台核实</td></tr>
+<tr><td>Hy4（内置正式版）</td><td><span class="tag t-paid">0.29x</span></td><td>仅限免不可用时</td><td class="src">界面核实</td></tr>
+<tr><td>GLM-5.3（内置）</td><td><span class="tag t-paid">0.69x</span></td><td>仅自带 key 不可用时</td><td class="src">界面核实</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="sec">
+<h2>② 分资源 token 使用</h2>
+<table>
+<thead><tr><th>资源</th><th>key / 通道</th><th>用途</th><th>使用量</th><th>来源</th></tr></thead>
+<tbody>
+<tr><td>DS OCR</td><td class="mono">sk-0dc0…d5ca</td><td>题页 OCR</td><td>678 次 / 2,588,479 tokens</td><td><span class="tag t-free">实测</span></td></tr>
+<tr><td>DS ASR</td><td class="mono">sk-f851…0fe6</td><td>音频 ASR</td><td>3193 VAD 段 / 2737 请求痕迹</td><td><span class="tag t-warn">日志无 token 字段</span></td></tr>
+<tr><td>本地免费模型</td><td class="mono">deepseek-v4-flash</td><td>对话机械活 7 套</td><td>≈343,000 tokens</td><td><span class="tag t-warn">估算</span></td></tr>
+<tr><td>GLM 解析书写</td><td class="mono">glm-5.3 自带</td><td>7 套解析（单独算）</td><td>≈343,000 tokens</td><td><span class="tag t-warn">估算</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="sec">
+<h2>③ 实际烧钱</h2>
+<table>
+<thead><tr><th>项</th><th>本批消耗</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>CodeBuddy/WorkBuddy 平台积分</td><td><span class="tag t-free">应为 0</span></td><td>机械活走免费模型、解析走自带 GLM；除非切了内置付费模型</td></tr>
+<tr><td>GLM 订阅额度</td><td><span class="tag t-warn">待填</span></td><td>你的订阅池，5h 滚动 + 7 天周池</td></tr>
+<tr><td>DS 账户（OCR/ASR 两把 key）</td><td>实测见上</td><td>api.deepseek.com 通道，与平台积分无关</td></tr>
+<tr><td>本地免费模型</td><td><span class="tag t-free">0 成本</span></td><td>sk-bf6h，不占平台额度</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="sec">
+<h2>④ 质量监督（省钱不靠砍质检）</h2>
+<div class="qgrid">
+<div class="qcard"><div class="qt">解析质检</div><div class="qd">每套解析跑 <code>qa_explanations.py &lt;md&gt; &lt;answers.json&gt; &lt;part&gt;</code> 须全绿。切低倍率若导致答案错/字段缺一律返工。</div></div>
+<div class="qcard"><div class="qt">结论不臆造</div><div class="qd">脚本只列待检清单，质量"通过"结论由 R6 跑质检后填入报备，不自动编造。</div></div>
+<div class="qcard"><div class="qt">解析书写不降级</div><div class="qd">GLM 解析固定自带 key、质量优先，池紧张时暂停等恢复，不换免费模型凑合。</div></div>
+<div class="qcard"><div class="qt">额度见底三件套</div><div class="qd">方案 + manager_audit 逐角色核查 + 最省钱推荐，三件齐才报你裁定，不擅自消耗。</div></div>
+</div>
+</div>
+
+<div class="foot">
+数据来源：<span class="mono">04_报表/token报备_CNTB阅读7套.md</span>、<span class="mono">02_工具/token_report.py</span> RATE_TABLE、<span class="mono">01_规范/12_R6成本闸门</span> 第 4b 节。<br>
+本页为静态快照，token 数随新批次变化需重跑 <span class="mono">token_report.py</span> 后手工刷新；对话/GLM 真实消耗以官网通道为准。
+核查页：<span class="mono">http://127.0.0.1:8770/_00_题库工程/04_报表/核查_考场版/index.html</span>
+</div>
+</body>
+</html>
